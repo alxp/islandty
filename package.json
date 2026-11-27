@@ -1,6 +1,6 @@
 {
   "name": "islandty",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "A static site generator for Islandora Workbench data.",
   "type": "module",
   "main": "eleventy.config.js",
