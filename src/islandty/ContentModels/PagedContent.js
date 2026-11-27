@@ -219,6 +219,29 @@ class PagedContentModel extends DefaultContentModel {
     const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
 
     const THUMB_WIDTH = 200;
+    const iiifRoot = path.resolve(iiifPath);
+
+    // Manifest IDs are public URLs, so they can carry the serverHost base
+    // path (e.g. pathPrefix) that is not part of the filesystem layout.
+    // Resolve them against the IIIF directory itself instead of outputDir.
+    const resolveLocalImagePath = (url) => {
+      let pathname;
+      try {
+        pathname = decodeURIComponent(new URL(url).pathname);
+      } catch {
+        return null;
+      }
+
+      const marker = '/iiif/';
+      const markerIndex = pathname.lastIndexOf(marker);
+      if (markerIndex === -1) return null;
+
+      const resolved = path.resolve(
+        iiifRoot,
+        pathname.slice(markerIndex + marker.length),
+      );
+      return resolved.startsWith(`${iiifRoot}${path.sep}`) ? resolved : null;
+    };
 
     for (const canvas of manifest.items) {
       if (!canvas.thumbnail || !canvas.thumbnail.length) continue;
@@ -227,11 +250,13 @@ class PagedContentModel extends DefaultContentModel {
       if (!body || !body.id || body.type !== 'Image') continue;
 
       try {
-        const sourceUrl = new URL(body.id);
-        const sourcePath = path.join(process.env.outputDir, sourceUrl.pathname);
+        const sourcePath = resolveLocalImagePath(body.id);
+        const thumbPath = resolveLocalImagePath(canvas.thumbnail[0].id);
 
-        const thumbUrl = new URL(canvas.thumbnail[0].id);
-        const thumbPath = path.join(process.env.outputDir, thumbUrl.pathname);
+        if (!sourcePath || !thumbPath) {
+          console.warn(`Could not resolve thumbnail paths for canvas ${canvas.id}`);
+          continue;
+        }
 
         if (!(await fs.stat(sourcePath).catch(() => false))) {
           console.warn(`Source image not found: ${sourcePath}`);

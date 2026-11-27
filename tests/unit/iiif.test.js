@@ -19,6 +19,10 @@ const yaml = await import('js-yaml').then((m) => m.default);
 loadEnvSync('fixtures/config/.env.test');
 resetTestEnvironmentSync();
 
+// Manifest IDs are public URLs. Include a deployment base path so this test
+// exercises resolving them against the IIIF directory rather than outputDir.
+process.env.serverHost = 'http://localhost:8080/test-base';
+
 const testDir = path.join(
   process.env.outputDir,
   process.env.contentPath,

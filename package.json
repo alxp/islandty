@@ -37,7 +37,7 @@
     "install": "^0.13.0",
     "lunr": "^2.3.9",
     "mirador": "^4.0.0",
-    "mirador-textoverlay": "github:dbmdz/mirador-textoverlay#main",
+    "mirador-textoverlay": "^1.1.1",
     "moment": "^2.30.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

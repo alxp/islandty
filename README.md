@@ -60,12 +60,22 @@ You want a version >= 8.18.7 and `true`.
 
 #### macOS via homebrew
 
+Homebrew's `libarchive` is keg-only (`keg_only :provided_by_macos`), so
+`libarchive.pc` is not on pkg-config's default search path. Since `vips.pc`
+lists libarchive as a dependency, `pkg-config --libs vips-cpp` fails with
+`Package 'libarchive', required by 'vips', not found` until its pkgconfig
+directory is added:
+
 ```shell
 brew install vips
+export PKG_CONFIG_PATH="$(brew --prefix libarchive)/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 npm explore sharp -- npm run build
 ```
 
-See the Sharp [installation instructions](https://sharp.pixelplumbing.com/install) for more info.
+The `PKG_CONFIG_PATH` export only needs to be set in the shell that runs the
+sharp build; the VIPS libraries it links against are recorded in the binary at
+build time. See the Sharp
+[installation instructions](https://sharp.pixelplumbing.com/install) for more info.
 
 #### Linux
 
