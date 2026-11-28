@@ -10,6 +10,7 @@ import path from 'path';
 import { getMergedFieldConfig } from '../../_data/fieldConfigHelper.js';
 import * as islandtyHelpers from '../../_data/islandtyHelpers.js';
 import readCSV from '../../_data/readCSV.js';
+import { resolveContentModel } from '../lib/contentModels.js';
 import slugify from 'slugify';
 import yaml from 'js-yaml';
 import { fileURLToPath } from 'node:url';
@@ -72,12 +73,8 @@ async function main() {
       if (!item.id && item.node_id) {
         item.id = item.node_id;
       }
-      let contentModelName;
+      const { contentModel: contentModelName } = resolveContentModel(item);
       let ContentModelClass;
-
-      if ('field_model' in item) {
-        contentModelName = item.field_model.split(':').pop().replace(/\s+/g, '');
-      }
 
       try {
         const mod = await import(`../../islandty/ContentModels/${contentModelName}.js`);

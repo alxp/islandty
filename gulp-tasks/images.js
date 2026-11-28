@@ -6,7 +6,7 @@ import path from 'path';
 const images = () => {
 
   return src('./src/images/**/*', {encoding: false})
-    .pipe(dest(path.join('.', process.env.outputDir ? process.env.outputDir : 'web', 'images')));
+    .pipe(dest(path.join(process.env.outputDir || 'web', 'images')));
 };
 
 export default images;

@@ -7,7 +7,7 @@
 
     {% set parent = islandtyHelpers.getParentContent(collections.all, parent_id) %}
     {% set children = islandtyHelpers.getChildContent(collections.all, id) %}
-    {% set display = islandtyHelpers.getLayoutForContentModel(field_model) %}
+    {% set display = islandtyHelpers.getLayoutForItem(item) %}
 
     <div class="[ page-content ] [ flow wrapper ] [ flow-space-700 ]">
         {{ content | safe }}

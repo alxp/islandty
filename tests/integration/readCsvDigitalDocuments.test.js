@@ -7,12 +7,12 @@ const { loadEnvSync } = await import('../helpers.js');
 loadEnvSync('fixtures/config/.env.test');
 
 const fixtureRoot = path.resolve('tests/fixtures');
-const outputRoot = path.resolve('tests/output/pdf-integration');
+const outputRoot = path.resolve('tests/output/digital-documents-integration');
 const stagingRoot = path.join(outputRoot, 'staging');
 const mergedConfigPath = path.resolve('config/mergedIslandtyFieldInfo.json');
 
 process.env.NODE_ENV = 'test';
-process.env.dataFileName = path.join(fixtureRoot, 'csv/pdf.csv');
+process.env.dataFileName = path.join(fixtureRoot, 'csv/digital-documents.csv');
 process.env.inputMediaPath = path.join(fixtureRoot, 'media');
 process.env.outputDir = outputRoot;
 process.env.contentPath = 'test-content';
@@ -23,6 +23,7 @@ process.env.ocfl = 'false';
 process.env.CSVOverrideFieldInfo = 'false';
 
 const { main } = await import('../../src/islandty/commands/readCSV.js');
+const islandtyHelpers = await import('../../src/_data/islandtyHelpers.js');
 
 const readFrontmatter = async (filePath) => {
   const content = await fsp.readFile(filePath, 'utf8');
@@ -31,7 +32,7 @@ const readFrontmatter = async (filePath) => {
   return yaml.load(match[1]);
 };
 
-describe('readCSV PDF ingest integration', () => {
+describe('readCSV Digital Document ingest integration', () => {
   let originalConfig;
 
   beforeAll(async () => {
@@ -60,6 +61,9 @@ describe('readCSV PDF ingest integration', () => {
     expect(staged.item.extracted).toBe(
       '/test-content/pdf-1/sample.pdf.extracted.txt',
     );
+    expect(islandtyHelpers.getLayoutForItem(staged.item)).toBe(
+      'partials/PDF-Document.html',
+    );
   });
 
   test('copies the PDF and generated text into the output directory', async () => {
@@ -73,5 +77,28 @@ describe('readCSV PDF ingest integration', () => {
       'utf8',
     );
     expect(text).toContain('token001');
+  });
+
+  test('stages a generic Digital Document without extracted text', async () => {
+    const staged = await readFrontmatter(
+      path.join(stagingRoot, 'objects', 'doc-1.md'),
+    );
+
+    expect(staged.field_model).toBe('Digital Document');
+    expect(staged.file).toBe('/test-content/doc-1/file1.txt');
+    expect(staged.extracted).toBeUndefined();
+    expect(staged.item.extracted).toBeUndefined();
+    expect(islandtyHelpers.getLayoutForItem(staged.item)).toBe(
+      'partials/Digital-Document.html',
+    );
+  });
+
+  test('copies a non-PDF Digital Document without generating extracted text', async () => {
+    const objectDir = path.join(outputRoot, 'test-content', 'doc-1');
+
+    expect(fs.existsSync(path.join(objectDir, 'file1.txt'))).toBe(true);
+    expect(
+      fs.existsSync(path.join(objectDir, 'file1.txt.extracted.txt')),
+    ).toBe(false);
   });
 });

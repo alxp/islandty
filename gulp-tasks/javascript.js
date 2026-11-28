@@ -1,7 +1,7 @@
 import { dest, src } from 'gulp';
 import path from 'path';
 
-const js_dir = path.join('.', process.env.outputDir ? process.env.outputDir : 'web', 'js');
+const js_dir = path.join(process.env.outputDir || 'web', 'js');
 // Grabs the useful javascript,
 // and plops them in the dist folder
 const lunr = () => {
@@ -14,4 +14,9 @@ const vue = () => {
       .pipe(dest(js_dir));
 };
 
-export default [lunr, vue];
+const pdfjs = () => {
+  return src('./node_modules/pdfjs-dist/build/pdf.worker.min.mjs', {encoding: false})
+      .pipe(dest(js_dir));
+};
+
+export default [lunr, vue, pdfjs];

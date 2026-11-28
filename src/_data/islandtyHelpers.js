@@ -10,6 +10,7 @@ import { stripHtml } from 'string-strip-html';
 import { writeYamlFileSync } from 'write-yaml-file';
 
 import { truncateWords } from '../islandty/lib/PDFText.js';
+import { resolveContentModel } from '../islandty/lib/contentModels.js';
 
 import mergedIslandtyFieldInfo from '../../config/mergedIslandtyFieldInfo.json' with { type: 'json' };
 import relatorNames from './TypedRelators/relators.json' with { type: 'json' };
@@ -180,6 +181,18 @@ export function getLayoutForContentModel(value) {
     return "partials/default-item.html";
   }
 
+}
+
+/**
+ * Resolve the display partial for an object, including child content models
+ * such as PDFDocument within the Digital Document family.
+ *
+ * @param {object} item Object frontmatter.
+ * @returns {string} The partial path.
+ */
+export function getLayoutForItem(item = {}) {
+  const { layoutName } = resolveContentModel(item);
+  return getLayoutForContentModel(layoutName);
 }
 
 /**

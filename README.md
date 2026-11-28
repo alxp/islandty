@@ -10,12 +10,30 @@ you can use the same input files to generate a static website.
 
 - OCFL - All objects are stored as single OCFL objects. Changing files automatically results in a new OCFL version being minted.
 - [Mirador 4](https://github.com/ProjectMirador/mirador) viewer with selectable text overlay via [mirador-textoverlay](https://github.com/dbmdz/mirador-textoverlay), image tools, and download support
+- [PDF.js](https://mozilla.github.io/pdf.js/) inline viewer for PDFs in the `Digital Document` family, with text extraction and searchable excerpts
 - Content-model based system that moves files into place and can be used to generate derivatives.
 - Uses a [fork of biiif](https://github.com/alxp/biiif) to generate image files, embed hOCR, and support JP2 files.
 - [Lunr](https://lunrjs.com)-based search
 - Supports both local and remote locations for object files.
 
 ![Screenshot of a book in Mirador with metadata and file downloads](/docs/images/demo-book-object.png)
+
+## Digital documents and PDFs
+
+Rows with `field_model: Digital Document` use the generic `DigitalDocument`
+content model. It copies the file and metadata and displays the object like the
+default model, with a thumbnail, metadata, and file downloads. This covers
+XLSX, PPTX, and other digital document formats.
+
+When a Digital Document's `file` is a PDF, Islandty automatically uses the
+`PDFDocument` child model instead. It copies the PDF, extracts its text layer
+to `<pdf name>.extracted.txt`, links that file in the view's File Downloads
+table, and renders the PDF inline with PDF.js.
+
+Non-PDF digital documents do not get the PDF viewer or generated extracted
+text. The search index includes only the first `searchExcerptWordLimit` words
+of extracted PDF text (default 500). The full text file remains available for
+download. Set `searchExcerptWordLimit` in `.env` to change the limit.
 
 ## Requirements
 

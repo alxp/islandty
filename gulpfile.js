@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { parallel, series, watch } from 'gulp';
 
 import images from './gulp-tasks/images.js';

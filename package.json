@@ -8,8 +8,9 @@
     "clean": "node src/islandty/commands/clean.js",
     "readcsv": "node src/islandty/commands/readCSV.js",
     "compileLocalMirador": "node src/islandty/commands/compileMirador.js",
-    "start": "npm run compileLocalMirador && node src/islandty/commands/readCSV.js && npx gulp && concurrently \"npx gulp watch\" \"npx eleventy --serve\"",
-    "production": "npm run compileLocalMirador && node src/islandty/commands/readCSV.js && NODE_ENV=production npx gulp && NODE_ENV=production npx eleventy",
+    "compilePdfViewer": "npx vite build --config vite.pdf.config.js",
+    "start": "npm run compileLocalMirador && npm run compilePdfViewer && node src/islandty/commands/readCSV.js && npx gulp && concurrently \"npx gulp watch\" \"npx eleventy --serve\"",
+    "production": "npm run compileLocalMirador && npm run compilePdfViewer && node src/islandty/commands/readCSV.js && NODE_ENV=production npx gulp && NODE_ENV=production npx eleventy",
     "test": "NODE_ENV=test vitest run",
     "test:mirador": "compile_mirador=true node src/islandty/commands/compileMirador.js && NODE_ENV=test vitest run tests/unit/mirador.test.js",
     "test:watch": "NODE_ENV=test vitest"
@@ -39,6 +40,7 @@
     "mirador": "^4.0.0",
     "mirador-textoverlay": "^1.1.1",
     "moment": "^2.30.1",
+    "pdfjs-dist": "^5.7.284",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-i18next": "^15.0.0",
@@ -59,6 +61,7 @@
     "@vitejs/plugin-react": "^4.0.0",
     "node-addon-api": "^8.0.0",
     "node-gyp": "^12.3.0",
+    "pdf-lib": "^1.17.1",
     "vite": "^6.0.0",
     "vitest": "^4.1.6"
   },

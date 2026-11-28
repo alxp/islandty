@@ -305,7 +305,7 @@ describe('getLayoutForContentModel', () => {
     expect(result).toBe('partials/Image.html');
   });
 
-  test('returns the PDF viewer partial for Digital Document', () => {
+  test('returns the generic partial for Digital Document', () => {
     const result = islandtyHelpers.getLayoutForContentModel('Digital Document');
     expect(result).toBe('partials/Digital-Document.html');
   });
@@ -313,6 +313,57 @@ describe('getLayoutForContentModel', () => {
   test('falls back to default for unknown model', () => {
     const result = islandtyHelpers.getLayoutForContentModel('NonexistentModel');
     expect(result).toBe('partials/default-item.html');
+  });
+});
+
+// ============================================================
+// getLayoutForItem
+// ============================================================
+describe('getLayoutForItem', () => {
+  test('returns the PDF partial for PDF Digital Documents', () => {
+    const result = islandtyHelpers.getLayoutForItem({
+      field_model: 'Digital Document',
+      file: '/ocfl-files/11/v1/content/Sample_PDF_file.pdf',
+    });
+    expect(result).toBe('partials/PDF-Document.html');
+  });
+
+  test('returns the generic Digital Document partial for non-PDFs', () => {
+    for (const file of [
+      '/ocfl-files/10/v1/content/Sample_Excel_file.xlsx',
+      '/ocfl-files/12/v1/content/Islandora Content Modeler.pptx',
+    ]) {
+      expect(
+        islandtyHelpers.getLayoutForItem({
+          field_model: 'Digital Document',
+          file,
+        }),
+      ).toBe('partials/Digital-Document.html');
+    }
+  });
+
+  test('preserves existing model layout selection', () => {
+    expect(
+      islandtyHelpers.getLayoutForItem({
+        field_model: 'Image',
+        file: 'image.jpg',
+      }),
+    ).toBe('partials/Image.html');
+  });
+
+  test('preserves spaces in multiword model layout names', () => {
+    expect(
+      islandtyHelpers.getLayoutForItem({
+        field_model: 'Paged Content',
+        file: 'manifest',
+      }),
+    ).toBe('partials/Paged-Content.html');
+  });
+
+  test('falls back to default without field_model', () => {
+    expect(islandtyHelpers.getLayoutForItem({ file: 'file.pdf' })).toBe(
+      'partials/default-item.html',
+    );
   });
 });
 

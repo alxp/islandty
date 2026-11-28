@@ -1,23 +1,5 @@
 <h3>{{ title }}</h3>
 
-{% if file %}
-<div
-  class="pdf-viewer"
-  data-pdf-src="{{ file | url }}"
-  data-pdf-worker-src="{{ '/js/pdf.worker.min.mjs' | url }}"
->
-  <div class="pdf-viewer__scroller" data-pdf-container>
-    <div class="pdfViewer" data-pdf-viewer></div>
-  </div>
-</div>
-
-<p class="pdf-viewer__fallback">
-  <a href="{{ file }}" target="_blank" rel="noopener">Open the PDF in a new tab</a>
-</p>
-
-<script src="{{ '/js/pdf-viewer.js' }}"></script>
-{% endif %}
-
 {% include "partials/thumbnail.html" %}
 
 {% include "partials/metadata.html" %}

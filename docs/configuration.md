@@ -53,6 +53,13 @@ The base URL where the site will be served from.
 The directory name where the HTML and supporting
 files will be written to on disck.
 
+## ```searchExcerptWordLimit=500```
+
+The maximum number of words from an extracted PDF text file to include in the
+search index. The full text file is still generated and available for download.
+Defaults to 500 when unset or invalid. This applies only to the `extracted`
+field; hOCR text is indexed in full.
+
 
 ## ```CSVOverrideFieldInfo```
 
