@@ -305,6 +305,11 @@ describe('getLayoutForContentModel', () => {
     expect(result).toBe('partials/Image.html');
   });
 
+  test('returns the PDF viewer partial for Digital Document', () => {
+    const result = islandtyHelpers.getLayoutForContentModel('Digital Document');
+    expect(result).toBe('partials/Digital-Document.html');
+  });
+
   test('falls back to default for unknown model', () => {
     const result = islandtyHelpers.getLayoutForContentModel('NonexistentModel');
     expect(result).toBe('partials/default-item.html');

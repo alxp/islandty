@@ -9,6 +9,8 @@ const slugifyWithCounter = createSlugifyCounter();
 import { stripHtml } from 'string-strip-html';
 import { writeYamlFileSync } from 'write-yaml-file';
 
+import { truncateWords } from '../islandty/lib/PDFText.js';
+
 import mergedIslandtyFieldInfo from '../../config/mergedIslandtyFieldInfo.json' with { type: 'json' };
 import relatorNames from './TypedRelators/relators.json' with { type: 'json' };
 
@@ -227,6 +229,9 @@ export function itemsWithFieldValue(items, fieldname, value) {
 
 export function searchIndex(article) {
   const fullTextFileFields = ['extracted', 'hocr'];
+  const parsedLimit = Number.parseInt(process.env.searchExcerptWordLimit, 10);
+  const excerptWordLimit =
+    Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : 500;
 
   const isString = value => typeof value === 'string' || value instanceof String;
   const getIndexValue = function (value, fieldName, result = '') {
@@ -239,7 +244,20 @@ export function searchIndex(article) {
     }
     else {
       if (fullTextFileFields.includes(fieldName) && value !== '') {
-        result += stripHtml(fs.readFileSync(path.join(process.env.outputDir, value), { encoding: 'utf8' })).result;
+        try {
+          const fileText = fs.readFileSync(
+            path.join(process.env.outputDir, value),
+            { encoding: 'utf8' }
+          );
+          const stripped = stripHtml(fileText).result;
+          result += fieldName === 'extracted'
+            ? truncateWords(stripped, excerptWordLimit)
+            : stripped;
+        } catch (error) {
+          console.warn(
+            `Could not read full-text file ${value} for search indexing: ${error.message}`
+          );
+        }
       }
       else {
         result += value;
