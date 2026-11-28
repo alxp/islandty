@@ -224,10 +224,12 @@ class OCFLStorage extends StorageBase {
       const currentFiles = new Map();
       const files = await object.files();
 
-      // Get current files from latest version
+      // Get current files from latest version. The OCFL library exposes the
+      // object-relative path as `logicalPath` (not `path`); using the wrong
+      // property made every file look new and invoked an unnecessary update
+      // on every ingest.
       for (const file of files) {
-        const hash = file.digest;
-        currentFiles.set(file.path, hash);
+        currentFiles.set(file.logicalPath, file.digest);
       }
 
       // Check if any files are different
@@ -296,8 +298,6 @@ await object.update(async (transaction) => {
         }
       });
       console.log(`Updated OCFL object ${objectId} with changes`);
-    } else {
-      console.log(`No changes detected for OCFL object ${objectId}, skipping update`);
     }
 
     let newInventory = await object.getInventory();
