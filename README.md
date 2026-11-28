@@ -37,7 +37,7 @@ download. Set `searchExcerptWordLimit` in `.env` to change the limit.
 
 ## Requirements
 
-- Node.js 22.x or later (ESM). Tested on 22.x through 25.x.
+- Node.js 22.13 or later (ESM); PDF.js 6 requires 22.13+. Tested on 22.x through 25.x.
 - npm 11 or later. One dependency (`mirador-textoverlay`, installed from git)
   declares `engines.npm >=11.0.0` and its prepare step fails on older npm.
 - VIPS (for JP2 support - see below)

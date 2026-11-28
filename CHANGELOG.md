@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.2] - 2026-11-28
+
+### Security
+
+- Updated `pdfjs-dist` to 6.5.438 to address GHSA-hq66-cqwq-w95j, an
+  arbitrary JavaScript execution issue when opening a malicious PDF.
+- Updated `glob` to 14.0.6, which uses patched `minimatch` 11.0.9, addressing
+  GHSA-3g3m-2fjr-6pw4 and GHSA-g3hv-75wg-m249. `npm audit` is now clean.
+
 ## [2.3.1] - 2026-11-28
 
 ### Fixed
@@ -58,6 +67,7 @@ and this project adheres to
 - Updated `sharp` to 0.35.5 for JPEG 2000 support, along with `@alxp/biiif`
   2.2.0, `mirador-textoverlay` 1.1.1, and MUI 9.
 
+[2.3.2]: https://github.com/alxp/islandty/releases/tag/v2.3.2
 [2.3.1]: https://github.com/alxp/islandty/releases/tag/v2.3.1
 [2.3.0]: https://github.com/alxp/islandty/releases/tag/v2.3.0
 [2.1.1]: https://github.com/alxp/islandty/releases/tag/v2.1.1
