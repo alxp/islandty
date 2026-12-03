@@ -7,6 +7,12 @@ services:
     command: sh -c "npm start"
     stdin_open: true # docker run -i
     tty: true        # docker run -t
+    # Inject .env at runtime instead of baking it into the image.
+    env_file:
+      - .env
+    # Match the host UID/GID so bind-mounted config/, src/, and web/ stay
+    # writable. Set HOST_UID/HOST_GID before running compose if they are not 1000.
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     ports:
       - 8080:8080
     working_dir: /islandty
@@ -19,5 +25,8 @@ services:
       # compileMirador.js re-clones from GitHub on every fresh container.
       - ./vendor:/islandty/vendor
     environment:
+      # A non-root host UID may not own the image's /home/node; keep npm's
+      # cache and logs in a world-writable location.
+      HOME: /tmp
       inputMediaPath: ./islandora_demo_objects
       dataFileName: ./islandora_demo_objects/create_islandora_objects.csv

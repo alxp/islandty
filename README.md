@@ -36,7 +36,7 @@ without VIPS.
 Sharp's bundled libvips will **not** work for JP2: the prebuilt binaries are
 compiled with `-Dopenjpeg=disabled`, so no released version of Sharp can decode
 JP2 on any platform. Sharp can instead be compiled against a system libvips,
-which must be **8.18.7 or newer** — that floor is a hard compile-time `#error`,
+which must be **8.18.8 or newer** — that floor is a hard compile-time `#error`,
 not a warning — and that libvips must itself have been built with OpenJPEG.
 
 Since sharp 0.35, `npm install` no longer performs this compilation, so after
@@ -56,7 +56,7 @@ To check what you have:
 node -e "const s=require('sharp');console.log(s.versions.vips, s.format.jp2.input.file)"
 ```
 
-You want a version >= 8.18.7 and `true`.
+You want a version >= 8.18.8 and `true`.
 
 #### macOS via homebrew
 

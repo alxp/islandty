@@ -2,7 +2,7 @@
 
 set -eu
 
-npm install --cpu=arm64 --os=linux --libc=musl
+npm ci --cpu=arm64 --os=linux --libc=musl
 
 # sharp 0.35+ has no install-time rebuild, so compile it explicitly against
 # the libvips built in the Dockerfile (SHARP_FORCE_GLOBAL_LIBVIPS=1 is set
