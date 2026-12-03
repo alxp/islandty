@@ -70,15 +70,18 @@ See the Sharp [installation instructions](https://sharp.pixelplumbing.com/instal
 #### Linux
 
 Most distributions ship a VIPS devel package built with OpenJPEG, but most are
-older than Sharp's 8.18.7 floor and so will fail the version check (versions as
-of October 2026):
+older than Sharp 0.35.6's 8.18.8 floor and so will fail the version check
+(versions as of December 2026):
 
 | Distribution | libvips | New enough? |
 | --- | --- | --- |
-| Alpine 3.20 / 3.21 / 3.22 | 8.15.2 / 8.15.3 / 8.16.1 | no |
+| Alpine 3.20 / 3.21 / 3.22 / 3.23 / 3.24 | 8.15.2 / 8.15.3 / 8.16.1 / 8.17.3 / 8.18.2 | no |
 | Debian bookworm / trixie | 8.14.1 / 8.16.1 | no |
-| Debian sid | 8.18.7 | yes |
+| Debian sid | 8.19.0 | yes |
 | Ubuntu 26.04 | 8.18.0 | no |
+
+Alpine 3.25 (currently RC) ships 8.19.0 and is the first stable-release target
+that will not need a source build once it is final.
 
 On a distribution new enough, the devel package is all you need, followed by
 the sharp build step above:
