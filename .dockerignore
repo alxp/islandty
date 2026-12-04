@@ -13,5 +13,7 @@ src/islandty/staging
 *.log
 Screenshot*.png
 
-# NOTE: .env is deliberately NOT listed here -- the Dockerfile COPYs it.
-# Adding it would make the file uncopyable and break the build.
+# Environment is supplied at runtime by docker-compose env_file, never copied.
+.env
+.env_backup
+production.env

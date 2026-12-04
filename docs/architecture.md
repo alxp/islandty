@@ -7,7 +7,7 @@ spreadsheet and media files into a static web site file structure.
 The order of steps is:
 
 1. Read the environment variables and configuration data.
-2. Clone the Mirador Textoverlay plugin and compile the Mirador app with Vite.
+2. Compile the Mirador app with Vite, bundling `mirador-textoverlay` from npm.
 3. Compile the PDF.js viewer bundle with Vite.
 4. Read the input spreadsheet and resolve each row to a content model.
    `Digital Document` rows whose `file` is a PDF resolve to the
@@ -26,4 +26,3 @@ The order of steps is:
 8. Run Eleventy to create HTML files for each object. The resolved model
    selects `partials/PDF-Document.html` or
    `partials/Digital-Document.html` as appropriate.
-

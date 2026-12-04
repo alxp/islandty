@@ -11,6 +11,7 @@ const PagedContentModel = PagedContentModule.default;
 
 // ESM-compatible imports
 const sharp = await import('sharp').then((m) => m.default);
+const { decodeJp2ToRaw, readImage, sharpSupportsJp2 } = await import('@alxp/biiif/Jp2.js');
 
 // 1. Load test environment
 loadEnvSync('fixtures/config/.env.test');
@@ -20,7 +21,15 @@ resetTestEnvironmentSync();
 process.env.outputDir = path.resolve('tests/output/jp2test');
 process.env.serverHost = process.env.serverHost || 'http://localhost:8080';
 
-const jp2Fixture = 'tests/fixtures/media/image.jp2'; // 120x180 JP2 test pattern
+const jp2Fixture = 'tests/fixtures/media/image.jp2'; // 120x180, 3-component JP2
+
+// Sharp's prebuilt libvips is compiled with OpenJPEG disabled, so a stock
+// `npm install` cannot decode JP2. Islandty (via @alxp/biiif) then uses its
+// WASM OpenJPEG fallback, so these tests run either way. Set REQUIRE_JP2=1
+// (npm run test:jp2) to additionally require native JP2 support, e.g. in the
+// Docker image built with `npm run build:sharp`.
+const jp2Supported = Boolean(sharp.format.jp2?.input?.file);
+const requireJp2 = process.env.REQUIRE_JP2 === '1';
 
 const walkFiles = (dir, predicate = () => true) => {
   const results = [];
@@ -36,30 +45,44 @@ const walkFiles = (dir, predicate = () => true) => {
   return results;
 };
 
-describe('JP2 tiling support', () => {
-  test('sharp can read the JP2 fixture', async () => {
-    try {
-      const metadata = await sharp(jp2Fixture, {
-        limitInputPixels: true,
-      }).metadata();
-      expect(metadata.format).toBe('jp2');
-      expect(metadata.width).toBe(120);
-      expect(metadata.height).toBe(180);
-    } catch (err) {
+if (requireJp2 && !jp2Supported) {
+  describe('JP2 support requirement', () => {
+    test('sharp is built with native JPEG 2000 support', () => {
       throw new Error(
-        `sharp cannot read the JP2 fixture (${err.message}). ` +
-          'JPEG 2000 support requires sharp built from source against ' +
-          'Homebrew libvips (brew install vips) — the prebuilt sharp ' +
-          'binaries cannot decode these files.',
+        'REQUIRE_JP2=1 is set, but sharp uses libvips ' +
+          `${sharp.versions.vips} without JPEG 2000 support. ` +
+          'Build sharp against a JP2-capable libvips first: npm run build:sharp',
       );
-    }
+    });
+  });
+}
+
+describe('JP2 tiling support', () => {
+  test('WASM OpenJPEG fallback decodes the JP2 fixture', async () => {
+    const raw = await decodeJp2ToRaw(jp2Fixture);
+    expect(raw.width).toBe(120);
+    expect(raw.height).toBe(180);
+    expect(raw.channels).toBe(3);
+    expect(raw.buffer.length).toBe(raw.width * raw.height * raw.channels);
   });
 
-  test('generates IIIF tiles directly from the JP2', async () => {
+  test('sharp JP2 detection matches the installed libvips and readImage works', async () => {
+    // Native when sharp was built against JP2-capable libvips, otherwise the
+    // WASM fallback. Either way readImage must return a usable pipeline.
+    const native = await sharpSupportsJp2(jp2Fixture);
+    expect(native).toBe(jp2Supported);
+
+    const metadata = await (await readImage(jp2Fixture)).metadata();
+    expect(metadata.width).toBe(120);
+    expect(metadata.height).toBe(180);
+  });
+
+  test('generates IIIF tiles from the JP2 (native or WASM)', async () => {
     const tilesDir = path.join(process.env.outputDir, 'tiles');
     await fsp.rm(tilesDir, { recursive: true, force: true });
 
-    await sharp(jp2Fixture, { limitInputPixels: true })
+    const image = await readImage(jp2Fixture);
+    await image
       .tile({ layout: 'iiif', id: 'https://example.org/img' })
       .toFile(tilesDir);
 

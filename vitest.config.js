@@ -5,7 +5,7 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     include: ['tests/**/*.test.js', 'tests/**/*.test.js'],
-    exclude: ['vendor/**', 'node_modules/**', 'tests/output/**'],
+    exclude: ['node_modules/**', 'tests/output/**'],
     fileParallelism: false,
   },
 });
