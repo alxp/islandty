@@ -7,7 +7,9 @@ import path from 'path';
 import crypto from 'crypto';
 import * as islandtyHelpers from '../_data/islandtyHelpers.js';
 import dotenv from 'dotenv';
-dotenv.config();
+if (process.env.NODE_ENV !== 'test') {
+  dotenv.config();
+}
 
 class StorageBase {
 

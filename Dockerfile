@@ -5,8 +5,9 @@ ARG VIPS_SHA256=a2eb91459bd12bbe25c5a76e186efb410f56291bec4b8939a40f80228c153464
 
 WORKDIR /islandty
 
-# libvips must be built from source to get JPEG 2000 support, which this
-# project needs to tile its archival page images:
+# libvips must be built from source to get native JPEG 2000 support, which
+# this project uses for its archival page images (the WASM fallback is slower
+# and may not handle every JP2 encoding):
 #   * sharp's own prebuilt libvips is compiled with -Dopenjpeg=disabled, so no
 #     released sharp/platform combination can decode JP2.
 #   * Alpine 3.24's vips package DOES have JP2 but ships 8.18.2, below sharp
@@ -39,13 +40,14 @@ RUN apk add --no-cache git build-base python3 curl meson ninja pkgconf \
 
 # Install the lockfile-pinned dependencies after libvips so package changes do
 # not invalidate the expensive vips layer. Node 26 ships npm 11, which satisfies
-# the mirador-textoverlay git dependency's engines.npm >=11.0.0 requirement.
+# mirador-textoverlay's engines.npm >=11.0.0 requirement.
 COPY package.json package-lock.json ./
 # patch-package applies patches/node-gyp+13.1.0.patch during npm ci so node-gyp
 # can extract Node headers with tar 8 (a security fix). The patch must be present
 # before dependencies are installed.
 COPY ./patches ./patches
 COPY docker/linux/ /islandty/installer/linux
+COPY ./scripts ./scripts
 ENV SHARP_FORCE_GLOBAL_LIBVIPS=1 \
     PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
 RUN /islandty/installer/$TARGETPLATFORM.sh

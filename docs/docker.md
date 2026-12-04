@@ -72,7 +72,6 @@ Bind-mounted, but read at startup — restart the container
 (`docker compose restart`) rather than rebuilding:
 
 - `config/` — `site.json` and the field config
-- `vendor/` — the mirador-textoverlay source
 - the input data folder, `../islandora_demo_objects` by default
 
 `web/` is bind-mounted too, but as the generated output: it is written by the
@@ -93,7 +92,8 @@ image:
 ### Why the first build is slow
 
 The image compiles libvips from source, which adds a couple of minutes to a
-cold build. This is unavoidable if you need JP2 support: Sharp's prebuilt
+cold build. This is unavoidable if you need native JP2 support (the WASM
+fallback works without it, but is slower): Sharp's prebuilt
 libvips is compiled with `-Dopenjpeg=disabled`, Alpine 3.24 ships libvips 8.18.2
 (below Sharp 0.35.6's 8.18.8 floor), and Alpine 3.25 — the first release with
 8.19.0 — is still at 3.25.0_rc2. See the comments in the Dockerfile for the full
@@ -126,14 +126,22 @@ folder, 'web/' by default.
 
 ## Verifying JP2 support
 
-To confirm the image can decode JP2 and write tile pyramids:
+To confirm the image can decode JP2 and write tile pyramids, run the same
+check as a local checkout:
+
+```shell
+docker compose run --rm islandty npm run doctor
+```
+
+Or for just the Sharp version:
 
 ```shell
 docker compose run --rm islandty node -e \
   "const s=require('sharp');console.log(s.versions.vips, s.format.jp2.input.file)"
 ```
 
-This should print a libvips version of 8.19.0 and `true`.
+This should print a libvips version of 8.19.0 and `true`. See
+[jp2.md](jp2.md) for native JP2/VIPS details and troubleshooting.
 
 Note that ingest **skips** objects that already have up-to-date OCFL state in
 the bind-mounted `web/` directory. If you are testing whether image processing

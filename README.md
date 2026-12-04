@@ -19,90 +19,10 @@ you can use the same input files to generate a static website.
 
 ## Requirements
 
-- Node.js 22.x or later (ESM). Tested on 22.x through 25.x.
-- npm 11 or later. One dependency (`mirador-textoverlay`, installed from git)
-  declares `engines.npm >=11.0.0` and its prepare step fails on older npm.
-- VIPS (for JP2 support - see below)
-
-### Installing VIPS for JP2 support
-
-To support generating tiles and thumbnails for JP2 images
-(required for the Mirador viewer),
-you will need to install VIPS.
-
-You can use Mirador with TIFF files
-without VIPS.
-
-Sharp's bundled libvips will **not** work for JP2: the prebuilt binaries are
-compiled with `-Dopenjpeg=disabled`, so no released version of Sharp can decode
-JP2 on any platform. Sharp can instead be compiled against a system libvips,
-which must be **8.18.8 or newer** — that floor is a hard compile-time `#error`,
-not a warning — and that libvips must itself have been built with OpenJPEG.
-
-Since sharp 0.35, `npm install` no longer performs this compilation, so after
-installing a suitable libvips, build sharp against it explicitly:
-
-```shell
-npm explore sharp -- npm run build
-```
-
-Sharp locates the system libvips via `pkg-config --modversion vips-cpp`, and
-the resulting binary takes precedence over sharp's own JP2-less prebuilt. Set
-`SHARP_FORCE_GLOBAL_LIBVIPS=1` to skip the version check.
-
-To check what you have:
-
-```shell
-node -e "const s=require('sharp');console.log(s.versions.vips, s.format.jp2.input.file)"
-```
-
-You want a version >= 8.18.8 and `true`.
-
-#### macOS via homebrew
-
-```shell
-brew install vips
-npm explore sharp -- npm run build
-```
-
-See the Sharp [installation instructions](https://sharp.pixelplumbing.com/install) for more info.
-
-#### Linux
-
-Most distributions ship a VIPS devel package built with OpenJPEG, but most are
-older than Sharp 0.35.6's 8.18.8 floor and so will fail the version check
-(versions as of December 2026):
-
-| Distribution | libvips | New enough? |
-| --- | --- | --- |
-| Alpine 3.20 / 3.21 / 3.22 / 3.23 / 3.24 | 8.15.2 / 8.15.3 / 8.16.1 / 8.17.3 / 8.18.2 | no |
-| Debian bookworm / trixie | 8.14.1 / 8.16.1 | no |
-| Debian sid | 8.19.0 | yes |
-| Ubuntu 26.04 | 8.18.0 | no |
-
-Alpine 3.25 (currently RC) ships 8.19.0 and is the first stable-release target
-that will not need a source build once it is final.
-
-On a distribution new enough, the devel package is all you need, followed by
-the sharp build step above:
-
-```shell
-apt-get install -y libvips-dev
-npm explore sharp -- npm run build
-```
-
-Otherwise, build libvips from source with `-Dopenjpeg=enabled`. Two things are
-easy to miss:
-
-- The `-Dcplusplus=true` flag — Sharp detects a system libvips by running
-  `pkg-config --modversion vips-cpp`. Without it Sharp silently falls back to
-  its own JP2-less binary.
-- The libarchive development headers — without them, tile generation fails at
-  runtime with `VipsOperation: class "dzsave" not found` even though JP2
-  decoding works.
-
-The [Dockerfile](Dockerfile) contains a complete, working source build you can
-copy from.
+- Node.js 22.x or later (ESM). Tested on 22.x through 26.x.
+- npm 11 or later. One dependency (`mirador-textoverlay`) declares
+  `engines.npm >=11.0.0`.
+- VIPS (optional: faster native JP2 support; see [docs/jp2.md](docs/jp2.md))
 
 ## Installation
 
@@ -116,53 +36,73 @@ $ npm install
 
 to get all the dependencies.
 
+Optionally, build Sharp against system VIPS for faster native JPEG 2000
+support (see [docs/jp2.md](docs/jp2.md)):
+
+```shell
+npm run build:sharp
+```
+
+Then check that the environment is ready:
+
+```shell
+npm run doctor
+```
+
+It checks your Node and npm versions, Sharp's JP2/tiling support, whether
+`pkg-config` can find libvips for future rebuilds, and whether `.env` points at
+files that exist. Each failure prints the command that fixes it. To make
+warnings (such as missing JP2 support) exit non-zero, run:
+
+```shell
+npm run doctor -- --strict
+```
+
+Fix anything it reports before continuing. For JP2/VIPS-specific setup, see
+[docs/jp2.md](docs/jp2.md).
+
 ### Docker-based installation
 
 If you're having trouble running node.js locally,
 see the instructions for running Islandty inside
-a docker container at[ docs/docker.md](docs/docker.md).
+a docker container at [docs/docker.md](docs/docker.md).
 
 ## Quick Start with Islandora Demo Objects
 
-To get up and running with a populated repository you can download the Islandora Demo Objects.
+To get up and running with a populated repository, clone the Islandora Demo
+Objects next to your Islandty checkout:
 
 ```shell
 git clone git@github.com:alxp/islandora_demo_objects.git
 ```
 
-Do this in the same enclosing folder as where you cloned Islandty.
-
-Then copy the file 'sample.env' to '.env':
+Then copy the sample environment file:
 
 ```shell
 cp sample.env .env
 ```
 
-The inputDataFile and inputMediaPath locations in .env should then point to the Demo Objects input CSV and media directory.
+The `dataFileName` and `inputMediaPath` values already point at the demo
+objects when both repositories share a parent folder. If you cloned them
+somewhere else, edit those two values.
 
-Then install dependencies:
-
-```shell
-npm install
-```
-
-And finally run Islandty with the build-in web server:
+If you have not already completed the [Installation](#installation) steps
+(`npm install`, optional `npm run build:sharp`, and `npm run doctor`), do that
+now. Then start Islandty:
 
 ```shell
 npm start
 ```
 
-This will take less than a minute and you should see the local web address that the server is running on, which will be:
+This takes less than a minute, and prints the local address it is serving on:
 
 http://localhost:8080
 
-Unless that port is in use by another server, in which case the port number will increment.
-
-
+If that port is in use, the port number will increment.
 
 ## Setup
 
-These instructions use the [Islandora Demo Objects](https://github.com/Islandora-Devops/islandora_demo_objects) content as a working example, but can also work with custom data.
+These instructions use the [Islandora Demo Objects](https://github.com/Islandora-Devops/islandora_demo_objects) content as a working example (see [Quick Start](#quick-start-with-islandora-demo-objects) to clone it), but can also work with custom data.
 
 ### Create a CSV of objects and their metadata
 
@@ -180,7 +120,7 @@ If a CSV from exported Islandora content has 'node_id' rather than 'id', that co
 
 ### Create a .env file
 
-You can copy sample.env to .env and change the value of dataFIleName to your CSV or Google Sheets share URL.
+You can copy sample.env to .env and change the value of dataFileName to your CSV or Google Sheets share URL.
 
 ### Point to your binaries' root folder in `.env`
 
@@ -190,10 +130,9 @@ are accurate relative to that root folder. These paths
 may be in the `file` column, `thumbnail` column, or whatever
 you have configured as file columns in your field configuration.
 
-For Islandora Demo Objects, `git clone` the
-Islandora Demo Objects repository outside of the islandty tree.
-
-If you have custom data, also put it outside the islandty tree.
+For the demo objects, clone them next to Islandty as shown in
+[Quick Start](#quick-start-with-islandora-demo-objects). Custom data should
+also live outside the Islandty tree.
 
 Edit the `.env` file in the islandty project root and set the `inputMediaPath`
 to your input data's root folder:
@@ -276,6 +215,18 @@ $ npm start
 
 The site will be served at http://localhost:8080/.
 
+## Testing
+
+Run the unit test suite with:
+
+```shell
+npm test
+```
+
+JP2 tests run with either native Sharp or the WASM fallback. For the optional
+native check (`npm run test:jp2`) and JP2 setup, see
+[docs/jp2.md](docs/jp2.md).
+
 ## MODS Support
 
 Add a `mods` column to the CSV input data file
@@ -308,8 +259,16 @@ for filename in *.jp2 ; do
 
 ## Known Issues/Troubleshooting
 
-- `Deprecation Warning` related to `sass`: The current theme includes a sass library, `gorko`, that is no longer developed. We are working to remove `gorko`.
+### Start here
 
+```shell
+npm run doctor
+```
+
+It reports every problem it can detect and prints the exact command to fix it.
+
+For Sharp/VIPS/JP2 problems (including `libarchive`, `dzsave`, and missing
+native JPEG 2000 support), see [docs/jp2.md](docs/jp2.md).
 
 ## Maintainers
 

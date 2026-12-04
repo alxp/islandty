@@ -2,7 +2,9 @@ import fs from 'fs';
 import path from 'path';
 import SaxonJS from 'saxon-js';
 import dotenv from 'dotenv';
-dotenv.config();
+if (process.env.NODE_ENV !== 'test') {
+  dotenv.config();
+}
 import slugify from 'slugify';
 import { slugifyWithCounter as createSlugifyCounter } from '@sindresorhus/slugify';
 const slugifyWithCounter = createSlugifyCounter();

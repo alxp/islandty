@@ -5,7 +5,9 @@ import { v4 as uuidv4 } from 'uuid';
 import * as islandtyHelpers from '../../_data/islandtyHelpers.js';
 import { createStorageHandler } from '../storageHandler.js';
 import dotenv from 'dotenv';
-dotenv.config();
+if (process.env.NODE_ENV !== 'test') {
+  dotenv.config();
+}
 
 class DefaultContentModel {
   async init() {

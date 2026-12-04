@@ -1,7 +1,9 @@
 import readCSVModule from './readCSV.js';
 import path from 'path';
 import dotenv from 'dotenv';
-dotenv.config();
+if (process.env.NODE_ENV !== 'test') {
+  dotenv.config();
+}
 
 async function getMergedFieldConfig() {
   // Load JSON config via dynamic import to preserve error handling

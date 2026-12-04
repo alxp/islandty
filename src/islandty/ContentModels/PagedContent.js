@@ -3,8 +3,11 @@ import path from 'path';
 import DefaultContentModel from './default.js';
 import { getChildContent, generateIiifMetadata } from '../../_data/islandtyHelpers.js';
 import readCSV from '../../_data/readCSV.js';
+import { readImage } from '@alxp/biiif/Jp2.js';
 import dotenv from 'dotenv';
-dotenv.config();
+if (process.env.NODE_ENV !== 'test') {
+  dotenv.config();
+}
 import sharp from 'sharp';
 
 
@@ -238,7 +241,10 @@ class PagedContentModel extends DefaultContentModel {
           continue;
         }
 
-        await sharp(sourcePath, { limitInputPixels: true })
+        // readImage uses biiif's native-or-WASM JP2 decoder, so thumbnails
+        // still work when sharp is the stock prebuilt binary without OpenJPEG.
+        const image = await readImage(sourcePath);
+        await image
           .resize({ width: THUMB_WIDTH, withoutEnlargement: true })
           .toFormat('jpeg')
           .toFile(thumbPath);

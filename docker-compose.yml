@@ -21,9 +21,6 @@ services:
       - ./config:/islandty/config
       - ./src:/islandty/src
       - ./web:/islandty/web
-      # Reuses the host's mirador-textoverlay clone; without it,
-      # compileMirador.js re-clones from GitHub on every fresh container.
-      - ./vendor:/islandty/vendor
     environment:
       # A non-root host UID may not own the image's /home/node; keep npm's
       # cache and logs in a world-writable location.
