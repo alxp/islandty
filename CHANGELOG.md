@@ -6,6 +6,47 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-12-04
+
+### Added
+
+- `npm run doctor`, which checks Node/npm, Sharp's JPEG 2000 and IIIF tiling
+  support, the system libvips/`pkg-config` setup, and the `.env` configuration.
+  `npm run doctor -- --strict` turns warnings into failures.
+- `npm run build:sharp`, a wrapper around Sharp's source build that resolves
+  Homebrew keg-only pkg-config paths, enforces libvips 8.18.8 or newer, and
+  verifies native JP2 decoding and tiling afterwards.
+- `docs/jp2.md`, covering native versus WASM JP2 decoding, libvips builds on
+  macOS and Linux, verification, testing, and troubleshooting.
+- JP2 tests for the WASM OpenJPEG fallback, decoder selection, thumbnail
+  generation, and tiling, plus `npm run test:jp2` to require native JP2 support.
+- `patch-package` in `postinstall` with a `node-gyp` 13.1.0 patch so installs
+  work with `tar` 8 on current Node releases.
+
+### Changed
+
+- `mirador-textoverlay` is installed from npm (`^1.1.1`) instead of cloned from
+  Git; the vendor clone, custom Vite alias, and container `vendor/` mount were
+  removed.
+- The Docker image now uses Node 26.14 on Alpine 3.24 and builds libvips 8.19.0
+  from source with a checksum and release build settings. `npm run build:sharp`
+  verifies the result during the image build.
+- Sharp is pinned to 0.35.6, `glob` is updated to 14.0.7, and `node-gyp` 13.1.0
+  and `tar` 8.1.1 are enforced through overrides.
+- JP2 thumbnails use biiif's `readImage` decoder abstraction, so thumbnails work
+  with either native OpenJPEG or the WASM fallback.
+- README installation and JP2 material was reorganized, with JP2 details moved
+  to `docs/jp2.md`.
+
+### Fixed
+
+- Native Sharp/JP2 builds on macOS no longer fail when Homebrew's keg-only
+  libarchive is not on `PKG_CONFIG_PATH`.
+- Test runs are isolated from a developer's `.env`, so local settings no longer
+  override the test fixtures.
+- Docker builds copy both Vite configs and verify JP2/tiling support up front,
+  instead of failing later at runtime.
+
 ## [2.3.2] - 2026-11-28
 
 ### Security
@@ -67,7 +108,8 @@ and this project adheres to
 - Updated `sharp` to 0.35.5 for JPEG 2000 support, along with `@alxp/biiif`
   2.2.0, `mirador-textoverlay` 1.1.1, and MUI 9.
 
-[2.3.2]: https://github.com/alxp/islandty/releases/tag/v2.3.2
-[2.3.1]: https://github.com/alxp/islandty/releases/tag/v2.3.1
-[2.3.0]: https://github.com/alxp/islandty/releases/tag/v2.3.0
-[2.1.1]: https://github.com/alxp/islandty/releases/tag/v2.1.1
+[2.4.0]: https://github.com/alxp/islandty/releases/tag/2.4.0
+[2.3.2]: https://github.com/alxp/islandty/releases/tag/2.3.2
+[2.3.1]: https://github.com/alxp/islandty/releases/tag/2.3.1
+[2.3.0]: https://github.com/alxp/islandty/releases/tag/2.3.0
+[2.1.1]: https://github.com/alxp/islandty/releases/tag/2.1.1
