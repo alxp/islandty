@@ -2,7 +2,6 @@ import { parse } from 'csv';
 import fs from 'fs';
 import axios from 'axios';
 import { PassThrough } from 'stream';
-import * as islandtyHelpers from './islandtyHelpers.js';
 import process from 'process';
 
 function readCSV() {

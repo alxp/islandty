@@ -3,12 +3,10 @@ import dotenv from 'dotenv';
 if (process.env.NODE_ENV !== 'test') {
   dotenv.config();
 }
-import * as linkedAgentHelper from '../linkedAgentHelper.js';
 import { writeFileSync } from 'fs';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { getMergedFieldConfig } from '../../_data/fieldConfigHelper.js';
-import * as islandtyHelpers from '../../_data/islandtyHelpers.js';
 import readCSV from '../../_data/readCSV.js';
 import { resolveContentModel } from '../lib/contentModels.js';
 import slugify from 'slugify';
@@ -50,6 +48,10 @@ async function main() {
     const fieldInfo = await getMergedFieldConfig();
     writeFileSync('./config/mergedIslandtyFieldInfo.json', JSON.stringify(fieldInfo));
 
+    const [linkedAgentHelper, islandtyHelpers] = await Promise.all([
+      import('../linkedAgentHelper.js'),
+      import('../../_data/islandtyHelpers.js')
+    ]);
 
     const rawItems = await readCSV();
     const items = islandtyHelpers.cleanInputData(rawItems.items);
